@@ -1,5 +1,7 @@
 # trace-checkpoint
 
+[![CI](https://github.com/MukundaKatta/trace-checkpoint/actions/workflows/ci.yml/badge.svg)](https://github.com/MukundaKatta/trace-checkpoint/actions/workflows/ci.yml)
+
 Append-only JSONL checkpointing for LLM agent loops — crash and resume.
 
 Zero dependencies. Python 3.10+. MIT.
@@ -26,7 +28,7 @@ from trace_checkpoint import Checkpointer
 
 ckpt = Checkpointer("checkpoints/run.jsonl", label="research", run_id="run-001")
 
-# Resume from the last completed turn (0 if no checkpoint exists)
+# Resume from the next turn (1 if no checkpoint exists, since last_turn is 0)
 start_turn = ckpt.last_turn + 1
 
 for turn in range(start_turn, 100):
@@ -92,8 +94,12 @@ Create (or reopen) a checkpointer backed by `path`.
 ```python
 ckpt.save(data, *, turn=None) -> CheckpointRecord
 ckpt.records() -> list[CheckpointRecord]
-ckpt.clear() -> None                # delete the checkpoint file
+ckpt.clear() -> None                # delete the checkpoint file (idempotent)
 ```
+
+`save()` requires `data` to be a `dict` (the on-disk `data` field is always a
+JSON object). Passing anything else raises `TypeError` and writes nothing, so a
+bad call can't leave a corrupt record behind to be discovered on resume.
 
 #### Properties
 
@@ -120,7 +126,21 @@ Load all records without creating a `Checkpointer`.
 
 ### `CheckpointError`
 
-Raised when the checkpoint file contains invalid JSON or is missing required fields.
+Raised when the checkpoint file contains invalid JSON or is missing required
+fields. The message includes the file path and the offending line number, e.g.
+`checkpoints/run.jsonl:42: invalid checkpoint record: ...`.
+
+## Development
+
+The library has no runtime or test dependencies. Run the test suite with the
+standard-library test runner:
+
+```bash
+python -m unittest discover -s tests
+```
+
+CI runs this on Python 3.10–3.13 via GitHub Actions (see
+`.github/workflows/ci.yml`).
 
 ## License
 

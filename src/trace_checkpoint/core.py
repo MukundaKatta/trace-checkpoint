@@ -115,7 +115,17 @@ class Checkpointer:
 
         Returns:
             The written CheckpointRecord.
+
+        Raises:
+            TypeError: if ``data`` is not a dict. The record contract guarantees
+                ``data`` is a JSON object, so a non-dict value is rejected up
+                front rather than written and discovered as a corrupt record on
+                resume.
         """
+        if not isinstance(data, dict):
+            raise TypeError(
+                f"save(data=...) expects a dict, got {type(data).__name__}"
+            )
         if turn is None:
             turn = self.last_turn + 1
         meta: dict[str, Any] = {}

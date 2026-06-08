@@ -18,7 +18,14 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
 ]
+
+[project.urls]
+Homepage = "https://github.com/MukundaKatta/trace-checkpoint"
+Repository = "https://github.com/MukundaKatta/trace-checkpoint"
+Issues = "https://github.com/MukundaKatta/trace-checkpoint/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
